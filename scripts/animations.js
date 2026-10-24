@@ -344,6 +344,52 @@ function initScanline() {
     }
 }
 
+/* ──────────────────────────────────────────────
+   7. SCROLL-LINKED FX (progress bar, hero depth, header parallax)
+   ────────────────────────────────────────────── */
+function initScrollFX() {
+    const bar = document.createElement('div');
+    bar.className = 'scroll-progress';
+    document.body.appendChild(bar);
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hero = document.getElementById('hero');
+    const heroInner = document.querySelector('.hero-inner');
+    const headers = [...document.querySelectorAll('.section-header h2')];
+
+    let ticking = false;
+
+    function update() {
+        ticking = false;
+        const sy = window.scrollY;
+        const vh = window.innerHeight;
+        const max = document.documentElement.scrollHeight - vh;
+        bar.style.transform = `scaleX(${max > 0 ? sy / max : 0})`;
+
+        if (reduced) return;
+
+        if (hero && heroInner) {
+            const p = Math.min(Math.max(sy / (hero.offsetHeight * 0.85), 0), 1);
+            heroInner.style.transform =
+                `perspective(1200px) translate3d(0, ${p * 140}px, ${-p * 160}px) rotateX(${p * 16}deg)`;
+            heroInner.style.opacity = Math.max(1 - p * 1.15, 0);
+        }
+
+        headers.forEach(h => {
+            const r = h.getBoundingClientRect();
+            const offset = (r.top + r.height / 2 - vh / 2) / vh;
+            if (Math.abs(offset) > 1.2) return;
+            h.style.transform = `translate3d(${Math.max(offset, 0) * 80}px, 0, 0)`;
+        });
+    }
+
+    window.addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+}
+
 /* ============================================================
    INITIALIZATION LISTENER
    Wait for load.js to inject everything, then run all setup
@@ -355,4 +401,5 @@ document.addEventListener('componentsLoaded', () => {
     initTilt();
     initHeroEntrance();
     initScanline();
+    initScrollFX();
 });

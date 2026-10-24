@@ -262,3 +262,38 @@ nav {
     border-radius: 16px;
   }
 }
+/* =========================================================
+   3D BACKGROUND & SCROLL FX
+   ========================================================= */
+
+#bg3d {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.scroll-progress {
+  position: fixed;
+  top: 60px;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  z-index: 101;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(to right, var(--gold), var(--cyan));
+  box-shadow: 0 0 12px rgba(201, 168, 106, 0.5);
+  pointer-events: none;
+}
+
+.hero-inner {
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.section-header h2 {
+  will-change: transform;
+}

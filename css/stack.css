@@ -3,7 +3,7 @@
    ========================================================= */
 
 #stack { 
-  background: var(--bg2); 
+  background: rgba(18, 22, 29, 0.55);
 }
 
 .stack-category { 
