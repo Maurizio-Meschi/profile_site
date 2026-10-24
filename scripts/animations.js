@@ -252,8 +252,9 @@ function initCounters() {
 /* ──────────────────────────────────────────────
    4. 3D TILT EFFECT (FIXED)
    ────────────────────────────────────────────── */
+const coarsePointer = window.matchMedia('(pointer: coarse)');
+
 function initTilt() {
-    if (window.matchMedia('(pointer: coarse)').matches) return;
 
     const MAX_TILT = 5;
 
@@ -267,7 +268,7 @@ function initTilt() {
         });
 
         card.addEventListener('mousemove', e => {
-            if (!card.classList.contains('is-visible')) return;
+            if (coarsePointer.matches || !card.classList.contains('is-visible')) return;
             const rect = card.getBoundingClientRect();
             const x = (e.clientX - rect.left) / rect.width - 0.5;
             const rotY = x * MAX_TILT * 2;
@@ -369,7 +370,8 @@ function initScrollFX() {
         if (reduced) return;
 
         if (hero && heroInner) {
-            const p = Math.min(Math.max(sy / (hero.offsetHeight * 0.85), 0), 1);
+            const start = Math.max(hero.offsetTop + hero.offsetHeight - vh, 0);
+            const p = Math.min(Math.max((sy - start) / (vh * 0.75), 0), 1);
             heroInner.style.transform =
                 `perspective(1200px) translate3d(0, ${p * 140}px, ${-p * 160}px) rotateX(${p * 16}deg)`;
             heroInner.style.opacity = Math.max(1 - p * 1.15, 0);
@@ -390,6 +392,100 @@ function initScrollFX() {
     update();
 }
 
+/* ──────────────────────────────────────────────
+   8. HERO NAME — letters that lift under the cursor and scatter in 3D on scroll
+   ────────────────────────────────────────────── */
+function initHeroLetters() {
+    const h1 = document.querySelector('#hero h1');
+    if (!h1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const letters = [];
+    const split = node => {
+        [...node.childNodes].forEach(child => {
+            if (child.nodeType === Node.TEXT_NODE) {
+                const frag = document.createDocumentFragment();
+                [...child.textContent].forEach(c => {
+                    if (!c.trim()) { frag.appendChild(document.createTextNode(c)); return; }
+                    const span = document.createElement('span');
+                    span.className = 'ch';
+                    span.textContent = c;
+                    frag.appendChild(span);
+                    letters.push({
+                        el: span,
+                        dx: (Math.random() - 0.5) * 420,
+                        dy: -60 - Math.random() * 180,
+                        dz: 120 + Math.random() * 300,
+                        rx: (Math.random() - 0.5) * 180,
+                        ry: (Math.random() - 0.5) * 220,
+                        lift: 0,
+                    });
+                });
+                child.replaceWith(frag);
+            } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== 'BR') {
+                split(child);
+            }
+        });
+    };
+    split(h1);
+    h1.setAttribute('aria-label', h1.textContent.trim());
+
+    const hero = document.getElementById('hero');
+    let nameTop = 0;
+    const measure = () => { nameTop = h1.offsetTop + hero.offsetTop; };
+    measure();
+    window.addEventListener('resize', measure);
+    const mouse = { x: -1e4, y: -1e4 };
+    window.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+
+    function frame() {
+        const vh = window.innerHeight;
+        // Starts only once the page is scrolled and the name nears the top: never scattered at rest
+        const start = Math.max(nameTop - vh * 0.25, 0);
+        const p = Math.min(Math.max((window.scrollY - start) / (vh * 0.6), 0), 1);
+        const spread = Math.min(window.innerWidth / 1000, 1);
+        const e = p * p * (3 - 2 * p);
+        if (window.scrollY < hero.offsetHeight * 1.2) {
+            letters.forEach(l => {
+                const r = l.el.getBoundingClientRect();
+                const d = Math.hypot(r.left + r.width / 2 - mouse.x, r.top + r.height / 2 - mouse.y);
+                const target = Math.max(0, 1 - d / 140);
+                l.lift += (target - l.lift) * 0.18;
+                l.el.style.transform =
+                    `perspective(700px) translate3d(${l.dx * e * spread}px, ${l.dy * e - l.lift * 14}px, ${l.dz * e * spread + l.lift * 40}px) ` +
+                    `rotateX(${l.rx * e}deg) rotateY(${l.ry * e + l.lift * 12}deg)`;
+                l.el.style.opacity = 1 - e * 0.9;
+            });
+        }
+        requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+}
+
+/* ──────────────────────────────────────────────
+   9. CARD SHEEN + MAGNETIC BUTTONS
+   ────────────────────────────────────────────── */
+function initPointerFX() {
+
+    document.querySelectorAll('.project-card').forEach(card => {
+        card.addEventListener('pointermove', e => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+            card.style.setProperty('--my', `${e.clientY - r.top}px`);
+        });
+    });
+
+    document.querySelectorAll('.btn, .contact-card').forEach(el => {
+        el.addEventListener('pointermove', e => {
+            if (coarsePointer.matches || e.pointerType !== 'mouse') return;
+            const r = el.getBoundingClientRect();
+            const x = (e.clientX - r.left - r.width / 2) * 0.3;
+            const y = (e.clientY - r.top - r.height / 2) * 0.4;
+            el.style.translate = `${x}px ${y}px`;
+        });
+        el.addEventListener('pointerleave', () => { el.style.translate = ''; });
+    });
+}
+
 /* ============================================================
    INITIALIZATION LISTENER
    Wait for load.js to inject everything, then run all setup
@@ -402,4 +498,6 @@ document.addEventListener('componentsLoaded', () => {
     initHeroEntrance();
     initScanline();
     initScrollFX();
+    initHeroLetters();
+    initPointerFX();
 });

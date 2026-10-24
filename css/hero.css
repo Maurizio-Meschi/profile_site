@@ -2,6 +2,11 @@
    HERO SECTION
    ========================================================= */
 
+/* Scattered name letters must never widen the page (mobile zoom-out) */
+#section-hero {
+  overflow-x: clip;
+}
+
 #hero {
   min-height: 100vh;
   display: flex;
