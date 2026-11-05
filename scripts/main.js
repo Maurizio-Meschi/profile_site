@@ -1,61 +1,14 @@
 /* ============================================================
-   main.js — Core Logic & UI Interactions
+   main.js — Live data for the book pages
+   ------------------------------------------------------------
+   Navigation lives in scripts/book.js; here only the GitHub
+   language lists on the project cards are refreshed.
    ============================================================ */
 
 'use strict';
 
 /* ──────────────────────────────────────────────
-   1. MOBILE MENU TOGGLE
-   ────────────────────────────────────────────── */
-function initMobileMenu() {
-    const menuBtn = document.querySelector('.mobile-menu-btn');
-    const navLinks = document.querySelector('.nav-links');
-    const links = document.querySelectorAll('.nav-links a');
-
-    if (menuBtn && navLinks) {
-        menuBtn.addEventListener('click', () => {
-            navLinks.classList.toggle('nav-open');
-        });
-
-        links.forEach(link => {
-            link.addEventListener('click', () => {
-                navLinks.classList.remove('nav-open');
-            });
-        });
-    }
-}
-
-/* ──────────────────────────────────────────────
-   2. NAV ACTIVE-LINK HIGHLIGHT ON SCROLL
-   ────────────────────────────────────────────── */
-function initNavHighlight() {
-    const links = document.querySelectorAll('.nav-links a');
-    const sections = ['projects', 'stack', 'education', 'contact'].map(id => document.getElementById(id));
-
-    if (!document.getElementById('nav-style')) {
-        const style = document.createElement('style');
-        style.id = 'nav-style';
-        style.textContent = `.nav-links a.active{color:var(--cyan)!important;}`;
-        document.head.appendChild(style);
-    }
-
-    function update() {
-        const scrollY = window.scrollY + 120;
-        let active = null;
-        sections.forEach(sec => {
-            if (sec && sec.offsetTop <= scrollY) active = sec.id;
-        });
-        links.forEach(a => {
-            a.classList.toggle('active', a.getAttribute('href') === '#' + active);
-        });
-    }
-
-    window.addEventListener('scroll', update, { passive: true });
-    update();
-}
-
-/* ──────────────────────────────────────────────
-   3. GITHUB LANGUAGES UPDATER
+   1. GITHUB LANGUAGES UPDATER
    ────────────────────────────────────────────── */
 function initGitHubLanguages() {
     const cards = document.querySelectorAll('.project-card');
@@ -63,6 +16,8 @@ function initGitHubLanguages() {
 
     const API_BASE = 'https://api.github.com/repos/';
     const CACHE_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
+    // Declared before the loop: cached languages are applied synchronously
+    let pending = null;
 
     cards.forEach(async (card) => {
         const linkEl = card.querySelector('.project-link');
@@ -129,71 +84,20 @@ function initGitHubLanguages() {
         textSpan.className = 'lang-text';
         textSpan.textContent = languages.join(' · ');
         langContainer.appendChild(textSpan);
+        notifyBook();
     }
-}
 
-/* ──────────────────────────────────────────────
-   4. PROJECTS 'VIEW ALL' TOGGLE
-   ────────────────────────────────────────────── */
-function initProjectsToggle() {
-    const VISIBLE_LIMIT = 6;
-    const grid = document.getElementById('projects-grid');
-    const toggleBtn = document.getElementById('projects-toggle-btn');
-    const projectsSection = document.getElementById('projects');
-    
-    if (!grid || !toggleBtn) return;
-    
-    const cards = grid.querySelectorAll('.project-card');
-    
-    if (cards.length <= VISIBLE_LIMIT) {
-        toggleBtn.style.display = 'none';
-        return;
+    // The book keeps pre-built copies of the pages for the turn animation:
+    // tell it once (batched) that the content changed
+    function notifyBook() {
+        clearTimeout(pending);
+        pending = setTimeout(() => document.dispatchEvent(new Event('pagesUpdated')), 300);
     }
-    
-    toggleBtn.style.display = 'inline-flex';
-    let isExpanded = false;
-    
-    cards.forEach((card, index) => {
-        if (index >= VISIBLE_LIMIT) {
-            card.style.display = 'none';
-            card.classList.remove('is-visible');
-        }
-    });
-    
-    toggleBtn.addEventListener('click', () => {
-        isExpanded = !isExpanded;
-        
-        cards.forEach((card, index) => {
-            if (index >= VISIBLE_LIMIT) {
-                if (isExpanded) {
-                    card.style.display = 'flex';
-                    card.style.transitionDelay = ((index - VISIBLE_LIMIT) * 100) + 'ms';
-                    void card.offsetWidth;
-                    card.classList.add('is-visible');
-                } else {
-                    card.style.display = 'none';
-                    card.classList.remove('is-visible');
-                }
-            }
-        });
-        
-        toggleBtn.innerHTML = isExpanded ? 'VIEW LESS &uarr;' : 'VIEW ALL &darr;';
-        
-        if (!isExpanded && projectsSection) {
-            const rect = projectsSection.getBoundingClientRect();
-            if (rect.top < 0) {
-                projectsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }
-    });
 }
 
 /* ============================================================
    INITIALIZATION LISTENER
    ============================================================ */
-document.addEventListener('componentsLoaded', () => {
-    initMobileMenu();
-    initNavHighlight();
+document.addEventListener('pagesReady', () => {
     initGitHubLanguages();
-    initProjectsToggle();
 });

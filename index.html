@@ -1,35 +1,99 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Meschi's Portfolio</title>
-<link href="css/style.css" rel="stylesheet"/>
-<link href="css/project.css" rel="stylesheet"/>
-<link href="css/contact.css" rel="stylesheet"/>
-<link href="css/education.css" rel="stylesheet">
-<link href="css/hero.css" rel="stylesheet">
-<link href="css/stack.css" rel="stylesheet">
-
+<title>Maurizio Meschi — Portfolio</title>
+<meta name="description" content="Maurizio Meschi, Computer Engineer — an interactive portfolio you can leaf through like a book."/>
+<script>
+  /* Touch-first device (phone, tablet, foldable): set before anything is
+     drawn, so texts and the page photos speak touch, and the gyroscope drives
+     the parallax. Not from (hover/pointer) media queries alone: devices with
+     a stylus (S Pen) can report a fine pointer with hover. */
+  (function () {
+    var touch = navigator.maxTouchPoints > 0 && (
+      matchMedia('(pointer: coarse)').matches ||
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+    if (touch) document.documentElement.classList.add('touch');
+  })();
+</script>
+<link href="css/book.css" rel="stylesheet"/>
+<link href="css/pages.css" rel="stylesheet"/>
 
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
 </head>
 <body>
 
-<div id="nav"></div>
-<div id="section-hero"></div>
-<div id="section-projects"></div>
-<div id="section-stack"></div>
-<div id="section-education"></div>
-<div id="section-contact"></div>
+<header class="ui-top">
+  <a class="ui-logo" href="#" data-goto="cover" aria-label="Back to the cover">
+    <span class="ui-logo-dot" aria-hidden="true"></span>mm@devbox:~$
+  </a>
+  <div class="ui-actions">
+    <button class="ui-pill" type="button" data-goto="contents">Index</button>
+    <a class="ui-pill ui-pill-solid" href="./documents/cv.pdf" target="_blank" rel="noopener">Download CV</a>
+  </div>
+</header>
 
+<div class="ui-intro" id="intro">
+  <h1>A portfolio<br/><em>you can leaf through</em></h1>
+  <p class="ui-hint"><span class="hint-pointer">Click the book to open it, then turn the pages with a click, the arrow keys or a swipe.</span><span class="hint-touch">Tap the book to open it, then swipe to turn the pages.</span></p>
+</div>
+
+<main id="stage" aria-label="Portfolio book">
+  <!-- Desk, lamp light, shadows and props: rendered by scripts/desk3d.js -->
+  <canvas id="desk-gl" aria-hidden="true"></canvas>
+  <div id="desk">
+    <div id="book-wrap">
+      <div id="book" class="is-closed" tabindex="0" aria-roledescription="book">
+        <div class="book-block book-block-left" aria-hidden="true"></div>
+        <div class="book-block book-block-right" aria-hidden="true"></div>
+        <div class="book-shadow" aria-hidden="true"></div>
+        <!-- sheets are built by scripts/pages.js -->
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Spotlight falloff over the whole scene (static, composited only) -->
+<div id="light" aria-hidden="true"></div>
+
+<nav class="ui-bottom" aria-label="Chapters">
+  <button class="ui-arrow" type="button" data-step="-1" aria-label="Previous page">&larr;</button>
+  <ul class="ui-chapters">
+    <li><button type="button" data-goto="about">About</button></li>
+    <li><button type="button" data-goto="projects">Projects</button></li>
+    <li><button type="button" data-goto="stack">Stack</button></li>
+    <li><button type="button" data-goto="education">Education</button></li>
+    <li><button type="button" data-goto="contact">Contact</button></li>
+  </ul>
+  <button class="ui-arrow" type="button" data-step="1" aria-label="Next page">&rarr;</button>
+</nav>
+
+<p class="sr-only" id="book-status" aria-live="polite"></p>
+
+<!-- Source content: the html/*.html fragments are loaded here, then laid out into pages -->
+<div id="pool" hidden>
+  <div id="section-hero"></div>
+  <div id="section-projects"></div>
+  <div id="section-stack"></div>
+  <div id="section-education"></div>
+  <div id="section-contact"></div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
 <script src="scripts/load.js"></script>
+<script src="scripts/pages.js"></script>
+<script src="scripts/book.js"></script>
 <script src="scripts/main.js"></script>
-<script src="scripts/animations.js"></script>
-<script type="module" src="scripts/scene3d.js"></script>
+<script type="module" src="scripts/desk3d.js"></script>
 
 </body>
 </html>

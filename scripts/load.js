@@ -1,5 +1,4 @@
 const components = [
-    { id: 'nav',               file: './html/nav.html' },
     { id: 'section-hero',      file: './html/hero.html' },
     { id: 'section-projects',  file: './html/project.html' },
     { id: 'section-stack',     file: './html/stack.html' },

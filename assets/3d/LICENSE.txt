@@ -1,0 +1,3 @@
+Assets in this folder from Poly Haven (https://polyhaven.com), licensed CC0 1.0 (public domain):
+- wood/: "Black Walnut Veneer 01" textures (recompressed)
+- potted_plant_04/: "Potted Plant 04" model (1k)

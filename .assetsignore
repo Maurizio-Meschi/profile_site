@@ -1,0 +1,18 @@
+# Files in this folder that are NOT part of the public site.
+# wrangler.jsonc publishes the whole folder ("assets.directory": "."),
+# so anything not listed here is downloadable by anyone.
+
+# tooling and secrets
+.assetsignore
+.git
+.gitignore
+.wrangler
+.dev.vars*
+.env*
+node_modules
+wrangler.jsonc
+
+# working material, not for the public
+igexport-*.mp4
+legacy
+*.md
